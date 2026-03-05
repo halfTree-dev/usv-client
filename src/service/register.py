@@ -23,7 +23,7 @@ def register_process(tx_message_queue : multiprocessing.Queue,
     with open(config_path, "r") as f:
         register_config = json.load(f)
     register_topic = register_config.get("register_topic", "usv/register/")
-    register_time_gap = register_config.get("register_time_gap", 3)
+    register_time_gap = register_config.get("register_time_gap_s", 3)
 
     client_id = None
     while client_id is None:
@@ -33,7 +33,12 @@ def register_process(tx_message_queue : multiprocessing.Queue,
 
     while True:
         try:
-            message_content = MQTTMessageContent(register_topic, client_id)
+            register_content = {
+                "action_type": "register",
+                "client_id": client_id,
+                "timestamp": int(round(time.time() * 1000))
+            }
+            message_content = MQTTMessageContent(register_topic, json.dumps(register_content))
             tx_message_queue.put(message_content)
             add_log(logging_queue, "debug", "发送注册消息到服务器")
         except Exception:

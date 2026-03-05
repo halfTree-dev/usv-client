@@ -1,0 +1,4 @@
+{
+    "status_topic_prefix": "usv/status/",
+    "boardcast_interval_s": 1
+}

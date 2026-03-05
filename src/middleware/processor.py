@@ -8,6 +8,8 @@ import multiprocessing.managers
 import json
 import time
 
+from src.middleware.status import USVStatus
+
 from src.tools.logger import add_log
 from src.service.mqtt import MQTTMessageContent
 
@@ -21,5 +23,21 @@ def processor_process(rx_message_queue : multiprocessing.Queue,
                       logging_queue : multiprocessing.Queue,
                       global_dictionary : multiprocessing.managers.DictProxy
                       ):
+    global_dictionary["usv_status"] = USVStatus()
+
     while True:
-        time.sleep(1)
+        try:
+            message_content : MQTTMessageContent = rx_message_queue.get()
+            add_log(logging_queue, "debug", f"收到 MQTT 消息，主题: {message_content.topic}，内容: {message_content.payload}")
+
+            # 解析命令，具体命令格式见 README.md
+            command_data = json.loads(message_content.payload)
+            command_type = command_data.get("command_type", "")
+            if command_type == "motor_control":
+                command_params = command_data.get("parameters", {})
+                if command_params and "motor1_set_speed" in command_params and "motor2_set_speed" in command_params:
+                    command = USVCommand(command_type, command_params)
+                    command_queue.put(command)
+                    add_log(logging_queue, "info", f"解析到电机控制命令，参数: {command_params}")
+        except:
+            continue

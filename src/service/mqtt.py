@@ -59,6 +59,9 @@ def mqtt_process(rx_message_queue : multiprocessing.Queue,
         payload = msg.payload.decode()
         message_content = MQTTMessageContent(topic, payload)
         rx_message_queue.put(message_content)
+        global_dictionary["watchdog_last_message_time"] = int(round(time.time() * 1000))
+        add_log(logging_queue, "debug", f"收到 MQTT 消息，主题: {topic}，内容: {payload}")
+
     client.subscribe(topic=command_topic, qos=0)
     client.on_message = on_message
 

@@ -1,4 +1,4 @@
 {
     "register_topic": "usv/register/",
-    "register_time_gap": 3
+    "register_time_gap_s": 3
 }

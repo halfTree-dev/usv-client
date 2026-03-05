@@ -1,0 +1,4 @@
+{
+    "watchdog_timeout_ms": 10000,
+    "watchdog_check_interval_s": 1
+}

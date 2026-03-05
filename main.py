@@ -11,7 +11,10 @@ from src.tools.logger import logger_process
 from src.service.register import register_process
 from src.service.mqtt import mqtt_process
 from src.middleware.processor import processor_process
-from src.controller.controller import controller_process
+from src.devices.controller import controller_process
+from src.devices.sensors import sensors_process
+from src.service.boardcast import boardcast_process
+from src.service.watchdog import watchdog_process
 
 if __name__ == "__main__":
     rx_message_queue = multiprocessing.Queue()
@@ -29,7 +32,10 @@ if __name__ == "__main__":
              ("MQTT", multiprocessing.Process(target=mqtt_process, args=(rx_message_queue, tx_message_queue, logging_queue, global_dictionary), daemon=True)),
              ("Register", multiprocessing.Process(target=register_process, args=(tx_message_queue, logging_queue, global_dictionary), daemon=True)),
              ("Processor", multiprocessing.Process(target=processor_process, args=(rx_message_queue, command_queue, logging_queue, global_dictionary), daemon=True)),
-             ("Controller", multiprocessing.Process(target=controller_process, args=(command_queue, logging_queue, global_dictionary), daemon=True))
+             ("Controller", multiprocessing.Process(target=controller_process, args=(command_queue, logging_queue, global_dictionary), daemon=True)),
+             ("Sensor", multiprocessing.Process(target=sensors_process, args=(logging_queue, global_dictionary), daemon=True)),
+             ("Boardcast", multiprocessing.Process(target=boardcast_process, args=(tx_message_queue, logging_queue, global_dictionary), daemon=True)),
+             ("Watchdog", multiprocessing.Process(target=watchdog_process, args=(global_dictionary, logging_queue), daemon=True))
         ]
 
         for name, p in p_list:
