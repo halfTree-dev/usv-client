@@ -32,12 +32,14 @@ def processor_process(rx_message_queue : multiprocessing.Queue,
 
             # 解析命令，具体命令格式见 README.md
             command_data = json.loads(message_content.payload)
-            command_type = command_data.get("command_type", "")
-            if command_type == "motor_control":
-                command_params = command_data.get("parameters", {})
-                if command_params and "motor1_set_speed" in command_params and "motor2_set_speed" in command_params:
-                    command = USVCommand(command_type, command_params)
-                    command_queue.put(command)
-                    add_log(logging_queue, "info", f"解析到电机控制命令，参数: {command_params}")
+            action_type = command_data.get("action_type", "")
+            if action_type == "control_command":
+                command_type = command_data.get("command", {}).get("command_type", "")
+                command_params = command_data.get("command", {}).get("parameters", {})
+                if command_type == "motor_control":
+                    if command_params and "motor1_set_speed" in command_params and "motor2_set_speed" in command_params:
+                        command = USVCommand(command_type, command_params)
+                        command_queue.put(command)
+                        add_log(logging_queue, "info", f"解析到电机控制命令，参数: {command_params}")
         except:
             continue

@@ -1,3 +1,5 @@
+import time
+
 class USVStatus:
     def __init__(self):
         self.motor_data = {
@@ -37,5 +39,5 @@ class USVStatus:
             "motor_data": self.motor_data,
             "gnss_data": self.gnss_data,
             "battery_data": self.battery_data,
-            "last_update_time": self.last_update_time
+            "last_update_time": int(round(time.time() * 1000))
         }

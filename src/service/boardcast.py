@@ -31,7 +31,7 @@ def boardcast_process(tx_message_queue : multiprocessing.Queue,
 
         # TODO: 之后采用增量更新逻辑，当前先全部更新，后续优化为只更新变化的部分
 
-        if status is not None:
+        if status is not None and global_dictionary.get("watchdog_active", False):
             status_content = {
                 "action_type": "status_update",
                 "client_id": client_id,

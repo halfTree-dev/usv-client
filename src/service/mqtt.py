@@ -24,13 +24,23 @@ def mqtt_process(rx_message_queue : multiprocessing.Queue,
                  logging_queue : multiprocessing.Queue,
                  global_dictionary : multiprocessing.managers.DictProxy
                  ):
+    client_id_path = "config/client_id.txt"
+    client_id_val = ""
+    if os.path.exists(client_id_path):
+        with open(client_id_path, "r") as f:
+            client_id_val = f.read().strip()
+    else:
+        client_id_val = f'{uuid.uuid4()}'
+        with open(client_id_path, "w") as f:
+            f.write(client_id_val)
+
     config_path = "config/mqtt.config.json"
     mqtt_config = {}
     with open(config_path, "r") as f:
         mqtt_config = json.load(f)
     broker = mqtt_config.get("broker", "localhost")
     port = mqtt_config.get("port", 1883)
-    client_id = f'{mqtt_config.get("client_id_prefix", "usv-client-")}{uuid.uuid4()}'
+    client_id = f'{mqtt_config.get("client_id_prefix", "usv-client-")}{client_id_val}'
     global_dictionary["client_id"] = client_id
 
     command_topic = f'{mqtt_config.get("command_topic_prefix", "usv/command/")}{client_id}'
