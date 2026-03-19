@@ -36,7 +36,7 @@ def add_log(logging_queue : multiprocessing.Queue, level : str, message : str):
 
 def logger_process(logging_queue : multiprocessing.Queue):
     logger = logging.getLogger("USV_Client")
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setFormatter(ColoredFormatter())
