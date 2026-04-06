@@ -19,6 +19,28 @@
 ```
 目前支持的命令有
 - `motor_control`：用于控制无人船的电机，参数包括 `motor1_set_speed` 和 `motor2_set_speed`，分别用于设置两个电机的目标转速。
+- `camera_control`：用于控制无人船的摄像头，参数包括 `action`（取值可以是 `capture`、`record_start`、`record_stop`、`record_pause`）。
+
+---
+
+特别的，无人船上的摄像头对应的 Camera 进程将修改 global_dictionary 中的 `camera_state` 字段，该字段是一个对象，该对象包含以下字段
+```json
+{
+    "image": null,
+    "timestamp": 0,
+    "send_flag": false,
+}
+```
+Broadcast 进程检测 `camera_state` 字段，当 `camera_state.send_flag` 为 true 时，Broadcast 进程将 `camera_state.image` 中的图像数据发送给服务器，并将 `camera_state.send_flag` 重置为 false。
+
+同时，Controller 进程修改 global_dictionary 中的 `camera_command` 字段来向 Camera 进程发送控制命令，该字段是一个对象，该对象包含以下字段
+```json
+{
+    "action": [],
+}
+```
+Camera 进程检测 `camera_command` 字段，当 `camera_command.action` 不为空时，Camera 依照列表顺序执行相应的摄像头控制命令，并将 `camera_command.action` 重置为空列表。
+
 
 > 敬请期待...
 
@@ -68,3 +90,5 @@
     }
 }
 ```
+
+注意：为了访问串口和 PWM 设备，进程应当以 root 权限启动

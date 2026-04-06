@@ -1,2 +1,4 @@
 paho-mqtt
 python-periphery
+pyserial
+opencv-python-headless

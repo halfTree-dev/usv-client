@@ -15,6 +15,7 @@ from src.devices.controller import controller_process
 from src.devices.sensors import sensors_process
 from src.service.boardcast import boardcast_process
 from src.service.watchdog import watchdog_process
+from src.devices.camera import camera_process
 
 if __name__ == "__main__":
     rx_message_queue = multiprocessing.Queue()
@@ -35,7 +36,8 @@ if __name__ == "__main__":
              ("Controller", multiprocessing.Process(target=controller_process, args=(command_queue, logging_queue, global_dictionary), daemon=True)),
              ("Sensor", multiprocessing.Process(target=sensors_process, args=(logging_queue, global_dictionary), daemon=True)),
              ("Boardcast", multiprocessing.Process(target=boardcast_process, args=(tx_message_queue, logging_queue, global_dictionary), daemon=True)),
-             ("Watchdog", multiprocessing.Process(target=watchdog_process, args=(global_dictionary, logging_queue), daemon=True))
+             ("Watchdog", multiprocessing.Process(target=watchdog_process, args=(global_dictionary, logging_queue), daemon=True)),
+             ("Camera", multiprocessing.Process(target=camera_process, args=(logging_queue, global_dictionary), daemon=True))
         ]
 
         for name, p in p_list:

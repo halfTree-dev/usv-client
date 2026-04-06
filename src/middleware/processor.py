@@ -41,5 +41,13 @@ def processor_process(rx_message_queue : multiprocessing.Queue,
                         command = USVCommand(command_type, command_params)
                         command_queue.put(command)
                         add_log(logging_queue, "info", f"解析到电机控制命令，参数: {command_params}")
+                elif command_type == "camera_control":
+                    actions = command_params.get("action", []) if isinstance(command_params, dict) else []
+                    if isinstance(actions, str):
+                        actions = [actions]
+                    if isinstance(actions, list) and len(actions) > 0:
+                        command = USVCommand(command_type, {"action": actions})
+                        command_queue.put(command)
+                        add_log(logging_queue, "info", f"解析到摄像头控制命令，参数: {actions}")
         except:
             continue

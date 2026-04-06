@@ -1,4 +1,5 @@
 {
     "status_topic_prefix": "usv/status/",
-    "boardcast_interval_s": 1
+    "camera_topic_prefix": "usv/camera/",
+    "boardcast_interval_s": 0.5
 }

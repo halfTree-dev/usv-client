@@ -140,6 +140,26 @@ def motor_stop(status: USVStatus, local_pwms: dict, logging_queue: multiprocessi
     except Exception as e:
         add_log(logging_queue, "error", "电机停止失败: " + str(e))
 
+
+def camera_control(command_params: dict,
+                   global_dictionary: multiprocessing.managers.DictProxy,
+                   logging_queue: multiprocessing.Queue):
+    actions = command_params.get("action", [])
+    if isinstance(actions, str):
+        actions = [actions]
+    if not isinstance(actions, list) or len(actions) == 0:
+        add_log(logging_queue, "warn", "摄像头控制命令无有效 action，已忽略")
+        return
+
+    camera_command = global_dictionary.get("camera_command", {"action": []})
+    pending_actions = camera_command.get("action", []) if isinstance(camera_command, dict) else []
+    if not isinstance(pending_actions, list):
+        pending_actions = []
+
+    pending_actions.extend(actions)
+    global_dictionary["camera_command"] = {"action": pending_actions}
+    add_log(logging_queue, "info", f"下发摄像头控制命令: {pending_actions}")
+
 def controller_process(command_queue : multiprocessing.Queue,
                        logging_queue : multiprocessing.Queue,
                        global_dictionary : multiprocessing.managers.DictProxy):
@@ -168,6 +188,8 @@ def controller_process(command_queue : multiprocessing.Queue,
                 if command.command_type == "motor_control":
                     motor_control(status, command.command_params, local_pwms, logging_queue)
                     global_dictionary["usv_status"] = status
+                elif command.command_type == "camera_control":
+                    camera_control(command.command_params, global_dictionary, logging_queue)
             except queue.Empty:
                 pass
 
