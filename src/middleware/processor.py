@@ -30,7 +30,7 @@ def processor_process(rx_message_queue : multiprocessing.Queue,
             message_content : MQTTMessageContent = rx_message_queue.get()
             add_log(logging_queue, "debug", f"收到 MQTT 消息，主题: {message_content.topic}，内容: {message_content.payload}")
 
-            # 解析命令，具体命令格式见 README.md
+            # 解析命令，具体命令格式见 COMMUNICATION.md
             command_data = json.loads(message_content.payload)
             action_type = command_data.get("action_type", "")
             if action_type == "control_command":
