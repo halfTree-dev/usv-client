@@ -54,14 +54,26 @@ def mqtt_process(rx_message_queue : multiprocessing.Queue,
     def on_connect(client, userdata, flags, rc):
         if rc == 0:
             add_log(logging_queue, "info", "成功连接到 MQTT Broker 服务器")
+            client.subscribe(topic=command_topic, qos=0)
+            add_log(logging_queue, "info", f"订阅 MQTT 主题: {command_topic}")
         else:
             add_log(logging_queue, "error", f"连接 MQTT Broker 服务器失败，返回码: {rc}")
     client = mqtt_client.Client(client_id=client_id)
     client.tls_set(ca_certs=cert_path)
     client.username_pw_set(user_name, password)
     client.on_connect = on_connect
-    client.connect(broker, port)
 
+    # 连接到 MQTT Broker，并直到连接成功
+    while True:
+        try:
+            client.connect(broker, port)
+            add_log(logging_queue, "info", f"已与 MQTT Broker 建立连接：{broker}:{port}")
+            break
+        except Exception as e:
+            add_log(logging_queue, "warning", f"连接 MQTT Broker 失败（{e}），5 秒后重试...")
+            time.sleep(5)
+
+    client.reconnect_delay_set(min_delay=1, max_delay=60)
     client.loop_start()
 
     def on_message(client, userdata, msg: mqtt_client.MQTTMessage):
@@ -72,7 +84,6 @@ def mqtt_process(rx_message_queue : multiprocessing.Queue,
         global_dictionary["watchdog_last_message_time"] = int(round(time.time() * 1000))
         add_log(logging_queue, "debug", f"收到 MQTT 消息，主题: {topic}，内容: {payload}")
 
-    client.subscribe(topic=command_topic, qos=0)
     client.on_message = on_message
 
     while True:
